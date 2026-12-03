@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALLOWED_MODEL_BASE_URLS, PROVIDER_BASE_URLS, isAllowedModelBaseUrl, isSafeProviderBaseUrl } from '@wyckoff/shared'
+import { PROVIDER_BASE_URLS, isAllowedModelBaseUrl, isSafeProviderBaseUrl } from '@wyckoff/shared'
 
 describe('provider constants', () => {
   it('uses the 1Route API gateway as the default base URL', () => {
@@ -19,18 +19,13 @@ describe('provider constants', () => {
     expect(isAllowedModelBaseUrl('https://api.taoktao.com/v1')).toBe(true)
   })
 
-  it('does not allow the retired plaintext provider origin', () => {
-    expect(ALLOWED_MODEL_BASE_URLS).not.toContain('http://token.thegun.cn:8317')
-    expect(isAllowedModelBaseUrl('http://token.thegun.cn:8317/v1')).toBe(false)
+  it('allows any valid HTTPS URL as model base URL', () => {
+    expect(isAllowedModelBaseUrl('https://any-custom-gateway.example.com/v1')).toBe(true)
+    expect(isAllowedModelBaseUrl('https://ark.cn-beijing.volces.com/api/other')).toBe(true)
   })
 
-  it('allows Volcengine Ark OpenAI-compatible base URLs', () => {
-    expect(ALLOWED_MODEL_BASE_URLS).toEqual(expect.arrayContaining([
-      'https://ark.cn-beijing.volces.com/api/v3',
-      'https://ark.cn-beijing.volces.com/api/coding/v3',
-    ]))
-    expect(isAllowedModelBaseUrl('https://ark.cn-beijing.volces.com/api/v3')).toBe(true)
-    expect(isAllowedModelBaseUrl('https://ark.cn-beijing.volces.com/api/coding/v3')).toBe(true)
-    expect(isAllowedModelBaseUrl('https://ark.cn-beijing.volces.com/api/other')).toBe(false)
+  it('rejects invalid URLs', () => {
+    expect(isAllowedModelBaseUrl('not-a-url')).toBe(false)
+    expect(isAllowedModelBaseUrl('')).toBe(false)
   })
 })

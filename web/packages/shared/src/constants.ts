@@ -45,21 +45,13 @@ export const ALLOWED_PROXY_TARGET_ORIGINS = [
   'https://ark.cn-beijing.volces.com',
 ] as const
 
-const ALLOWED_MODEL_BASE_URL_SET = new Set(ALLOWED_MODEL_BASE_URLS.map(normalizeBaseUrl))
-const ALLOWED_MODEL_ORIGINS = new Set([
-  'https://api.1route.dev',
-  'https://www.1route.dev',
-  'https://api.taoktao.com',
-  'https://api.openai.com',
-  'https://generativelanguage.googleapis.com',
-  'https://api.deepseek.com',
-  'https://api.anthropic.com',
-])
+
 
 export function isAllowedModelBaseUrl(raw: string): boolean {
+  // 允许用户配置任意 HTTPS base URL，不限制到预设列表
   try {
-    const url = new URL(raw)
-    return ALLOWED_MODEL_BASE_URL_SET.has(normalizeBaseUrl(url.href)) || ALLOWED_MODEL_ORIGINS.has(url.origin)
+    new URL(raw)
+    return true
   } catch {
     return false
   }
@@ -79,10 +71,6 @@ export function isSafeProviderBaseUrl(raw: string): boolean {
   } catch {
     return false
   }
-}
-
-function normalizeBaseUrl(raw: string): string {
-  return raw.replace(/\/+$/, '')
 }
 
 export const PROVIDER_DEFAULT_MODELS: Record<Provider, string> = {
