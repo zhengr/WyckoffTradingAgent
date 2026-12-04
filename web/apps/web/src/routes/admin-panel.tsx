@@ -20,6 +20,56 @@ async function getToken(): Promise<string> {
   return data.session?.access_token || ''
 }
 
+function UserRow({ user: u, isSelf, busyId, onToggle, t }: {
+  user: AdminUser; isSelf: boolean; busyId: string
+  onToggle: (id: string, permanent: boolean) => Promise<void>
+  t: ReturnType<typeof usePreferences>['t']
+}) {
+  const isPermanent = Boolean(u.membership && !u.membership.expires_on)
+  const isExpired = Boolean(u.membership?.expires_on && u.membership.expires_on < new Date().toISOString().slice(0, 10))
+  return (
+    <tr className="border-b border-border/60 last:border-0">
+      <td className="py-3 pr-3">
+        <div className="font-medium">{u.email || '—'}</div>
+        <div className="text-[11px] text-muted-foreground">{u.id.slice(0, 8)}…</div>
+      </td>
+      <td className="px-3 py-3 text-xs text-muted-foreground">
+        {u.created_at.slice(0, 10)}
+        <div className="mt-0.5 flex items-center gap-1">
+          {u.confirmed ? <><Check size={11} className="text-emerald-500" />{t('settings.adminConfirmed')}</> : <><Clock size={11} className="text-warning" />{t('settings.adminUnconfirmed')}</>}
+        </div>
+      </td>
+      <td className="px-3 py-3">
+        {isPermanent ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary"><Crown size={12} /> {t('settings.adminPermanent')}</span>
+        ) : u.membership && !isExpired ? (
+          <span className="rounded-full bg-emerald-500/10 px-2 py-1 text-xs text-emerald-600">{t('settings.adminUntil')} {u.membership.expires_on}</span>
+        ) : (
+          <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">{t('settings.adminRegular')}</span>
+        )}
+      </td>
+      <td className="px-3 py-3 text-xs text-muted-foreground">
+        {u.settings ? (
+          <div className="flex flex-wrap gap-1">
+            {u.settings.chat_provider && <span className="rounded bg-muted px-1.5 py-0.5">{u.settings.chat_provider}</span>}
+            {u.settings.has_tushare && <span className="rounded bg-muted px-1.5 py-0.5">Tushare</span>}
+          </div>
+        ) : '—'}
+      </td>
+      <td className="py-3 pl-3 text-right">
+        <button
+          type="button"
+          disabled={busyId === u.id || isSelf}
+          onClick={() => void onToggle(u.id, !isPermanent)}
+          className={`rounded-lg px-3 py-1.5 text-xs font-medium transition disabled:opacity-40 ${isPermanent ? 'border border-border text-muted-foreground hover:bg-muted' : 'bg-primary text-primary-foreground hover:opacity-90'}`}
+        >
+          {busyId === u.id ? '…' : isPermanent ? t('settings.adminRevoke') : t('settings.adminGrant')}
+        </button>
+      </td>
+    </tr>
+  )
+}
+
 export function AdminPanel() {
   const { t } = usePreferences()
   const currentUser = useAuthStore((s) => s.user)
@@ -93,52 +143,9 @@ export function AdminPanel() {
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => {
-                const isPermanent = Boolean(u.membership && !u.membership.expires_on)
-                const isExpired = Boolean(u.membership?.expires_on && u.membership.expires_on < new Date().toISOString().slice(0, 10))
-                const isSelf = u.id === currentUser?.id
-                return (
-                  <tr key={u.id} className="border-b border-border/60 last:border-0">
-                    <td className="py-3 pr-3">
-                      <div className="font-medium">{u.email || '—'}</div>
-                      <div className="text-[11px] text-muted-foreground">{u.id.slice(0, 8)}…</div>
-                    </td>
-                    <td className="px-3 py-3 text-xs text-muted-foreground">
-                      {u.created_at.slice(0, 10)}
-                      <div className="mt-0.5 flex items-center gap-1">
-                        {u.confirmed ? <><Check size={11} className="text-emerald-500" />{t('settings.adminConfirmed')}</> : <><Clock size={11} className="text-warning" />{t('settings.adminUnconfirmed')}</>}
-                      </div>
-                    </td>
-                    <td className="px-3 py-3">
-                      {isPermanent ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary"><Crown size={12} /> {t('settings.adminPermanent')}</span>
-                      ) : u.membership && !isExpired ? (
-                        <span className="rounded-full bg-emerald-500/10 px-2 py-1 text-xs text-emerald-600">{t('settings.adminUntil')} {u.membership.expires_on}</span>
-                      ) : (
-                        <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">{t('settings.adminRegular')}</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-3 text-xs text-muted-foreground">
-                      {u.settings ? (
-                        <div className="flex flex-wrap gap-1">
-                          {u.settings.chat_provider && <span className="rounded bg-muted px-1.5 py-0.5">{u.settings.chat_provider}</span>}
-                          {u.settings.has_tushare && <span className="rounded bg-muted px-1.5 py-0.5">Tushare</span>}
-                        </div>
-                      ) : '—'}
-                    </td>
-                    <td className="py-3 pl-3 text-right">
-                      <button
-                        type="button"
-                        disabled={busyId === u.id || isSelf}
-                        onClick={() => void setMembership(u.id, !isPermanent)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-medium transition disabled:opacity-40 ${isPermanent ? 'border border-border text-muted-foreground hover:bg-muted' : 'bg-primary text-primary-foreground hover:opacity-90'}`}
-                      >
-                        {busyId === u.id ? '…' : isPermanent ? t('settings.adminRevoke') : t('settings.adminGrant')}
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
+              {users.map((u) => (
+                <UserRow key={u.id} user={u} isSelf={u.id === currentUser?.id} busyId={busyId} onToggle={setMembership} t={t} />
+              ))}
             </tbody>
           </table>
         </div>
