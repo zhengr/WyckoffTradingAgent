@@ -1,0 +1,24 @@
+name: Test fallback LLMs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe gemini + taoktao
+        run: |
+          echo "=== gemini direct ==="
+          curl -sS --max-time 15 -X POST "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" \
+            -H "Authorization: Bearer ${{ secrets.GEMINI_API_KEY }}" -H 'Content-Type: application/json' \
+            -d '{"model":"gemini-2.5-flash","messages":[{"role":"user","content":"reply OK"}],"max_tokens":8}' \
+            -w "\nstatus=%{http_code}\n" | head -c 400
+          echo "=== taoktao again ==="
+          curl -sS --max-time 15 -X POST "https://api.taoktao.com/v1/chat/completions" \
+            -H "Authorization: Bearer ${{ secrets.OPENAI_API_KEY }}" -H 'Content-Type: application/json' \
+            -d '{"model":"Gemini","messages":[{"role":"user","content":"reply OK"}],"max_tokens":8}' \
+            -o /dev/null -w "status=%{http_code}\n"
