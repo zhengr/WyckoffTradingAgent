@@ -34,6 +34,11 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+      # tushare 免费档限额不稳，行情走 tencent+sina 统一链路。
+      DATA_SOURCE_DISABLE_TUSHARE: "1"
+      DATA_SOURCE_DISABLE_AKSHARE: "1"
+      DATA_SOURCE_DISABLE_BAOSTOCK: "1"
+      DATA_SOURCE_DISABLE_EFINANCE: "1"
       FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
       TZ: Asia/Shanghai
 

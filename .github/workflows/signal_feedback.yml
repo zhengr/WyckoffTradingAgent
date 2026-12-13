@@ -41,6 +41,12 @@ jobs:
       SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+      # tushare 免费档 adj_factor 限额极低，signal feedback 逐票结算会把配额打爆；
+      # 行情统一走 tencent+sina（与漏斗 CI 相同的稳定链路）。
+      DATA_SOURCE_DISABLE_TUSHARE: "1"
+      DATA_SOURCE_DISABLE_AKSHARE: "1"
+      DATA_SOURCE_DISABLE_BAOSTOCK: "1"
+      DATA_SOURCE_DISABLE_EFINANCE: "1"
       SIGNAL_REGISTRY_HORIZON: "5"
       WYCKOFF_STRATEGY_REFLECTION: ${{ vars.WYCKOFF_STRATEGY_REFLECTION || 'shadow' }}
       TZ: Asia/Shanghai
