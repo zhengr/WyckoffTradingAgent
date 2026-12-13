@@ -182,7 +182,7 @@ def replace_signal_health(
         TABLE_SIGNAL_HEALTH_DAILY,
         rows,
         {"market": market, "as_of_date": as_of_date},
-        "market,as_of_date,signal_type,regime,horizon_days",
+        "market,as_of_date,signal_type,track,regime,horizon_days",
         allow_empty=allow_empty,
     )
 
