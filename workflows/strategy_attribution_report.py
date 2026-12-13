@@ -178,6 +178,7 @@ def slim_report_for_storage(report: dict[str, Any]) -> dict[str, Any]:
     # 写后无读取方，且可由 observations+outcomes 重算。显式写 None 而不是省略键，
     # 这样同一 report_date 重跑时能把历史上那些胖行一并清掉。
     slim["signal_context_stats_json"] = None
+    slim["summary_json"] = None  # 表无此列且无读取方；显式 None 清历史胖行
     slim["score_bucket_stats_json"] = _slim_score_buckets(report.get("score_bucket_stats_json"))
     shadow = report.get("shadow_diff_stats_json")
     horizon = ""
