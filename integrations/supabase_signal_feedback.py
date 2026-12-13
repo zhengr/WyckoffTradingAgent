@@ -253,7 +253,7 @@ def _replace_derived_rows(
 
 
 def upsert_policy_shadow_run(row: dict[str, Any]) -> int:
-    return _execute_upsert(TABLE_SIGNAL_POLICY_SHADOW_RUNS, [row], "market,trade_date", raise_on_error=False)
+    return _execute_upsert(TABLE_SIGNAL_POLICY_SHADOW_RUNS, [row], "market,run_date", raise_on_error=False)
 
 
 def load_recent_signal_observations(days: int = 90, limit: int = 5000, market: str = "cn") -> list[dict[str, Any]]:

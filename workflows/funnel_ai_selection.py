@@ -593,7 +593,7 @@ def _policy_shadow_row(
     shadow_policy = _public_policy(ai_policy.get("_shadow_policy") or {})
     return {
         "market": "cn",
-        "trade_date": str(metrics.get("end_trade_date") or date.today().isoformat()),
+        "run_date": str(metrics.get("end_trade_date") or date.today().isoformat()),
         "regime": str(regime or "NEUTRAL").strip().upper() or "NEUTRAL",
         "schema_version": SHADOW_POLICY_SCHEMA_VERSION,
         "snapshot_level": "summary",

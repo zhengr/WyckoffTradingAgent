@@ -140,7 +140,8 @@ create table if not exists public.signal_policy_shadow_runs (
   attribution_signal_weights jsonb,
   attribution_policy_meta jsonb,
   reason text,
-  created_at timestamptz default now()
+  created_at timestamptz default now(),
+  unique (market, run_date)
 )
 """,
     ),

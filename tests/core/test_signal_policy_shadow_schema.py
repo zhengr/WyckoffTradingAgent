@@ -57,7 +57,8 @@ def test_writer_columns_are_all_either_live_or_pending_ddl() -> None:
 
     live_columns = {
         "market",
-        "trade_date",
+        "run_date",
+        "report_date",
         "regime",
         "schema_version",
         "snapshot_level",

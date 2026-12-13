@@ -133,7 +133,10 @@ def build_report(
 
 
 def fetch_all(client: Any, table: str, select: str, *, market: str, start: date, end: date) -> list[dict[str, Any]]:
-    date_col = "trade_date" if table != "strategy_attribution_reports" else "report_date"
+    date_col = {
+        "strategy_attribution_reports": "report_date",
+        "signal_policy_shadow_runs": "run_date",
+    }.get(table, "trade_date")
     rows: list[dict[str, Any]] = []
     offset = 0
     while True:
@@ -348,7 +351,7 @@ def _latest_shadow_lines(latest: dict[str, Any]) -> list[str]:
     removed_sample = ", ".join(str(x) for x in latest.get("diff_removed_sample") or []) or "-"
     return [
         (
-            f"- 最新 shadow: `{latest.get('trade_date', '-')}` / `{latest.get('regime', '-')}`，"
+            f"- 最新 shadow: `{latest.get('run_date', '-')}` / `{latest.get('regime', '-')}`，"
             f"base `{selection.get('base_count', '-')}` -> shadow `{selection.get('shadow_count', '-')}`，"
             f"新增 `{selection.get('diff_added_count', '-')}`，移除 `{selection.get('diff_removed_count', '-')}`，"
             f"Jaccard `{selection.get('jaccard', '-')}`"
