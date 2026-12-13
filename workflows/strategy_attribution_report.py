@@ -178,7 +178,7 @@ def slim_report_for_storage(report: dict[str, Any]) -> dict[str, Any]:
     # 写后无读取方，且可由 observations+outcomes 重算。显式写 None 而不是省略键，
     # 这样同一 report_date 重跑时能把历史上那些胖行一并清掉。
     slim["signal_context_stats_json"] = None
-    slim["summary_json"] = None  # 表无此列且无读取方；显式 None 清历史胖行
+    slim.pop("summary_json", None)  # 表无此列且无读取方；必须删键，写 null 仍会 PGRST204
     slim["score_bucket_stats_json"] = _slim_score_buckets(report.get("score_bucket_stats_json"))
     shadow = report.get("shadow_diff_stats_json")
     horizon = ""
@@ -218,9 +218,20 @@ def _slim_recommendations(rows: Any, horizon: str) -> Any:
     ]
 
 
+_STORAGE_COLUMNS = {
+    "report_date", "market", "window_start", "window_end", "horizons",
+    "signal_stats_json", "score_bucket_stats_json", "shadow_diff_stats_json",
+    "top_winners_json", "top_losers_json", "recommendations_json",
+    "signal_context_stats_json",
+}
+
+
 def write_report(client: Any, report: dict[str, Any]) -> None:
+    slim = slim_report_for_storage(report)
+    # 防御 schema 漂移：只发已知列，未知键一律丢弃（宁可丢字段也别整行 42703/PGRST204）
+    slim = {k: v for k, v in slim.items() if k in _STORAGE_COLUMNS}
     client.table(TABLE_STRATEGY_ATTRIBUTION_REPORTS).upsert(
-        slim_report_for_storage(report),
+        slim,
         on_conflict="report_date,market,window_start,window_end",
     ).execute()
 
