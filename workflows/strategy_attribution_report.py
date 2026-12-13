@@ -232,7 +232,7 @@ def write_report(client: Any, report: dict[str, Any]) -> None:
     slim = {k: v for k, v in slim.items() if k in _STORAGE_COLUMNS}
     client.table(TABLE_STRATEGY_ATTRIBUTION_REPORTS).upsert(
         slim,
-        on_conflict="report_date,market,window_start,window_end",
+        on_conflict="report_date,market",  # 与表主键 (report_date, market) 一致
     ).execute()
 
 

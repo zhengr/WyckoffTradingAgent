@@ -1116,4 +1116,5 @@ def test_write_report_upserts_slimmed_payload():
     assert payload["signal_context_stats_json"] is None
     assert "signal_actions" not in payload["shadow_diff_stats_json"]["policy_governor"]
     assert len(payload["recommendations_json"]) == 2
-    assert captured["on_conflict"] == "report_date,market,window_start,window_end"
+    assert "summary_json" not in payload  # 表无此列，必须删键
+    assert captured["on_conflict"] == "report_date,market"  # 与表主键一致
